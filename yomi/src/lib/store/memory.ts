@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { classifyByRules } from "../classify/rules";
 import { demoMessages } from "../demo";
 import type { Category, Classification, Item, ItemDraft, ItemStatus, Message, Source } from "../types";
-import type { MessageFilter, NewMessage, SourceStat, Store } from "./types";
+import type { MailAccount, MessageFilter, NewMessage, SourceStat, Store } from "./types";
 
 interface StoredItem extends ItemDraft {
   id: string;
@@ -14,12 +14,13 @@ interface Memory {
   messages: Message[];
   items: StoredItem[];
   failures: { clientKey: string; at: number }[];
+  mail: MailAccount | null;
 }
 
 const globalForMemory = globalThis as unknown as { yomiMemory?: Memory };
 
 function seed(): Memory {
-  const memory: Memory = { messages: [], items: [], failures: [] };
+  const memory: Memory = { messages: [], items: [], failures: [], mail: null };
   demoMessages().forEach((raw, index) => {
     const c = classifyByRules(raw);
     if (c.category === "otp") return;
@@ -128,6 +129,27 @@ export function memoryStore(): Store {
         stats.set(m.source, stat);
       }
       return [...stats.values()];
+    },
+
+    async getMailAccount() {
+      return memory.mail ? { ...memory.mail } : null;
+    },
+
+    async saveMailAccount(account) {
+      memory.mail = { ...account, lastSyncedAt: new Date().toISOString(), lastError: null };
+    },
+
+    async recordMailSync(result) {
+      if (!memory.mail) return;
+      if (result.cursor) {
+        memory.mail = { ...memory.mail, ...result.cursor, lastSyncedAt: new Date().toISOString(), lastError: result.error };
+      } else {
+        memory.mail = { ...memory.mail, lastError: result.error };
+      }
+    },
+
+    async deleteMailAccount() {
+      memory.mail = null;
     },
 
     async recordLoginFailure(clientKey: string) {

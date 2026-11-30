@@ -109,3 +109,10 @@ export function validIngestToken(token: string | null): boolean {
   if (!expected || !token) return false;
   return safeEqual(token, expected);
 }
+
+/** The scheduled mail sync is called by the database's scheduler, with its own token. */
+export function validSyncToken(token: string | null): boolean {
+  const expected = process.env.SYNC_TOKEN;
+  if (!expected || !token) return false;
+  return safeEqual(token, expected);
+}
