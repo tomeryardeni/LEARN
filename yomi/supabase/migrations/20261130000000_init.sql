@@ -1,7 +1,8 @@
 -- Yomi: one person's messages and the things extracted from them.
 -- The app reaches these tables only from its server, over a direct database
--- connection. Row level security is on with no policies, so the public
--- Supabase Data API (publishable key) can read and write nothing.
+-- connection. Row level security is on, and the only policies (next migration)
+-- are for the app's own role, so the public Supabase Data API (publishable
+-- key) can read and write nothing.
 
 create table if not exists messages (
   id uuid primary key default gen_random_uuid(),
