@@ -4,13 +4,30 @@ import type { MessageFilter, NewMessage, SourceStat, Store } from "./types";
 
 const globalForSql = globalThis as unknown as { yomiSql?: Sql };
 
+/**
+ * A database on another machine is always reached over TLS, even when the
+ * connection string does not ask for it. A string that sets `sslmode` itself
+ * (for example `verify-full`) keeps its own choice.
+ */
+function tlsFor(connection: string): { ssl?: "require" } {
+  try {
+    const url = new URL(connection);
+    const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    return local || url.searchParams.has("sslmode") ? {} : { ssl: "require" };
+  } catch {
+    return { ssl: "require" };
+  }
+}
+
 function connect(): Sql {
+  const connection = process.env.DATABASE_URL!;
   // `prepare: false` is what Supabase's transaction pooler (port 6543) needs.
-  globalForSql.yomiSql ??= postgres(process.env.DATABASE_URL!, {
+  globalForSql.yomiSql ??= postgres(connection, {
     prepare: false,
     max: 3,
     idle_timeout: 20,
     connect_timeout: 15,
+    ...tlsFor(connection),
   });
   return globalForSql.yomiSql;
 }
