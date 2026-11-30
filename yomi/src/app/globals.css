@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --bg: #f4f1ea;
+  --surface: #fffdf8;
+  --surface-2: #ebe6db;
+  --ink: #1b2130;
+  --ink-2: #4a5263;
+  --muted: #747b8d;
+  --line: #e2dccf;
+  --accent: #2647d8;
+  --accent-ink: #ffffff;
+  --danger: #c2331f;
+  --warn: #9a5a09;
+  --ok: #1f7352;
+
+  --t-coupon: #9a5a09;
+  --t-deal: #bf2f66;
+  --t-bill: #2a62c0;
+  --t-money: #1f7352;
+  --t-delivery: #b84f17;
+  --t-appointment: #6741bd;
+  --t-event: #ad2c79;
+  --t-travel: #1b747a;
+  --t-personal: #4f5a75;
+  --t-other: #646b7b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #11141b;
+    --surface: #1a1e28;
+    --surface-2: #252a38;
+    --ink: #eceef4;
+    --ink-2: #bcc2d0;
+    --muted: #8d94a6;
+    --line: #2d3242;
+    --accent: #93a8ff;
+    --accent-ink: #0d1020;
+    --danger: #ff8d79;
+    --warn: #f0b455;
+    --ok: #62d2a6;
+
+    --t-coupon: #f0b455;
+    --t-deal: #f682ab;
+    --t-bill: #86b4ff;
+    --t-money: #62d2a6;
+    --t-delivery: #ff9d68;
+    --t-appointment: #b6a1ff;
+    --t-event: #f48fca;
+    --t-travel: #62cdd3;
+    --t-personal: #a9b2ca;
+    --t-other: #9da4b5;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-danger: var(--danger);
+  --color-warn: var(--warn);
+  --color-ok: var(--ok);
+  --color-tone: var(--tone, var(--muted));
+  --font-sans: "Heebo Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+
+.tone-coupon { --tone: var(--t-coupon); }
+.tone-deal { --tone: var(--t-deal); }
+.tone-bill { --tone: var(--t-bill); }
+.tone-money { --tone: var(--t-money); }
+.tone-delivery { --tone: var(--t-delivery); }
+.tone-appointment { --tone: var(--t-appointment); }
+.tone-event { --tone: var(--t-event); }
+.tone-travel { --tone: var(--t-travel); }
+.tone-personal { --tone: var(--t-personal); }
+.tone-other, .tone-otp { --tone: var(--t-other); }
+.tone-danger { --tone: var(--danger); }
+.tone-warn { --tone: var(--warn); }
+.tone-ok { --tone: var(--ok); }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum";
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+summary {
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A coupon drawn as a ticket: body and stub, with notches where they would tear. */
+.ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.ticket-stub {
+  position: relative;
+  border-inline-start: 2px dashed var(--line);
+}
+.ticket-stub::before,
+.ticket-stub::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: -10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.ticket-stub::before {
+  top: -10px;
+  clip-path: inset(50% 0 0 0);
+}
+.ticket-stub::after {
+  bottom: -10px;
+  clip-path: inset(0 0 50% 0);
+}
+
+.scroll-row {
+  scrollbar-width: none;
+}
+.scroll-row::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
