@@ -1,6 +1,6 @@
 import postgres, { type Sql, type TransactionSql } from "postgres";
 import type { Category, Classification, Item, ItemDraft, ItemStatus, Message, Source } from "../types";
-import type { MessageFilter, NewMessage, SourceStat, Store } from "./types";
+import type { MailAccount, MessageFilter, NewMessage, SourceStat, Store } from "./types";
 
 const globalForSql = globalThis as unknown as { yomiSql?: Sql };
 
@@ -215,6 +215,56 @@ export function postgresStore(): Store {
           lastReceivedAt: r.last ? new Date(r.last).toISOString() : null,
         }),
       );
+    },
+
+    async getMailAccount() {
+      const rows = await sql<
+        {
+          email: string;
+          secret: string;
+          uid_validity: string | null;
+          last_uid: string;
+          last_synced_at: Date | null;
+          last_error: string | null;
+        }[]
+      >`select email, secret, uid_validity, last_uid, last_synced_at, last_error from mail_accounts where id = 1`;
+      const row = rows[0];
+      if (!row) return null;
+      return {
+        email: row.email,
+        secret: row.secret,
+        uidValidity: row.uid_validity,
+        lastUid: Number(row.last_uid),
+        lastSyncedAt: row.last_synced_at ? new Date(row.last_synced_at).toISOString() : null,
+        lastError: row.last_error,
+      } satisfies MailAccount;
+    },
+
+    async saveMailAccount(account) {
+      await sql`
+        insert into mail_accounts (id, email, secret, uid_validity, last_uid, last_synced_at, last_error)
+        values (1, ${account.email}, ${account.secret}, ${account.uidValidity}, ${account.lastUid}, now(), null)
+        on conflict (id) do update set
+          email = excluded.email, secret = excluded.secret, uid_validity = excluded.uid_validity,
+          last_uid = excluded.last_uid, last_synced_at = now(), last_error = null
+      `;
+    },
+
+    async recordMailSync(result) {
+      if (result.cursor) {
+        await sql`
+          update mail_accounts
+          set uid_validity = ${result.cursor.uidValidity}, last_uid = ${result.cursor.lastUid},
+              last_synced_at = now(), last_error = ${result.error}
+          where id = 1
+        `;
+      } else {
+        await sql`update mail_accounts set last_error = ${result.error} where id = 1`;
+      }
+    },
+
+    async deleteMailAccount() {
+      await sql`delete from mail_accounts where id = 1`;
     },
 
     async recordLoginFailure(clientKey: string) {
